@@ -1,7 +1,7 @@
 # Security gates (the org's security-hardening program, 2026-09-08).
 #
 #   gitleaks    secrets in the working tree           BLOCKING
-#   npm audit   high/critical advisories              report-only until the baseline is clean
+#   npm audit   high/critical advisories              BLOCKING
 #   CodeQL      static analysis                       alerts in the Security tab
 #
 # Runs on every PR and push to the tier branches, and weekly so a new advisory against an
@@ -47,15 +47,13 @@ jobs:
   npm-audit:
     name: dependencies (npm audit, high+)
     runs-on: ubuntu-latest
-    # REPORT-ONLY for now: the job passes and annotates. Flip to blocking by removing the
-    # `|| echo` once the baseline is clean. The package has no runtime dependencies; this audits
-    # the build and test toolchain.
+    # The package has no runtime dependencies; this audits the build and test toolchain.
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
-      - run: npm audit --audit-level=high || echo "::warning::npm audit found high/critical advisories (report-only until the baseline is clean)"
+      - run: npm audit --audit-level=high
   codeql:
     name: SAST (CodeQL)
     # Code scanning needs the repository public (or Advanced Security); it was private until its
